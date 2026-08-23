@@ -3,23 +3,44 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { tFor } from "../i18n";
+import { getDocsNav } from "../lib/docs";
 
 const locale = "en" as const;
 const str = tFor(locale);
-const docsHref = getRelativeLocaleUrl(locale, "/docs");
+const overviewHref = getRelativeLocaleUrl(locale, "/network");
+// The "Read the docs" CTA points at the first doc, not a bare /docs route.
+const [firstDoc] = await getDocsNav(locale);
+const docsHref = getRelativeLocaleUrl(locale, `/docs/${firstDoc?.slug ?? ""}`);
 ---
 
 <BaseLayout locale={locale} title={str.home.title} description={str.home.subtitle}>
 	<section class="hero container">
 		<h1 class="hero__title">{str.home.title}</h1>
 		<p class="hero__subtitle">{str.home.subtitle}</p>
-		<a class="btn" href={docsHref}>{str.home.ctaDocs}</a>
+		<div class="hero__actions">
+			<a class="btn btn--primary" href={overviewHref}>{str.home.overviewCta}</a>
+			<a class="btn btn--ghost" href={docsHref}>{str.home.docsCta}</a>
+		</div>
+	</section>
+
+	<section class="container">
+		<h2 class="section__title">{str.home.networksHeading}</h2>
+		<div class="cards">
+			{
+				str.home.networks.map((n) => (
+					<div class="card">
+						<h3 class="card__title">{n.title}</h3>
+						<p class="card__body">{n.body}</p>
+					</div>
+				))
+			}
+		</div>
 	</section>
 	<style>
 		.hero {
-			max-width: 44rem;
+			max-width: 46rem;
 			padding-top: calc(var(--space-16) * 1.5);
-			padding-bottom: var(--space-16);
+			padding-bottom: var(--space-12);
 		}
 
 		.hero__title {
@@ -32,19 +53,79 @@ const docsHref = getRelativeLocaleUrl(locale, "/docs");
 			color: var(--color-text-muted);
 		}
 
+		.hero__actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-3);
+			margin-top: var(--space-6);
+		}
+
 		.btn {
 			display: inline-block;
-			margin-top: var(--space-6);
 			padding: var(--space-3) var(--space-6);
-			background: var(--color-accent);
-			color: var(--color-accent-contrast);
 			font-weight: 600;
 			border-radius: var(--radius-md);
 		}
 
 		.btn:hover {
 			text-decoration: none;
+		}
+
+		.btn--primary {
+			background: var(--color-accent);
+			color: var(--color-accent-contrast);
+		}
+
+		.btn--primary:hover {
 			opacity: 0.9;
+		}
+
+		.btn--ghost {
+			color: var(--color-text);
+			border: 1px solid var(--color-border);
+		}
+
+		.btn--ghost:hover {
+			border-color: var(--color-text-muted);
+		}
+
+		.section__title {
+			font-size: var(--text-sm);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			color: var(--color-text-muted);
+			padding-bottom: var(--space-16);
+		}
+
+		.cards {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: var(--space-4);
+			padding-bottom: calc(var(--space-16) * 1.5);
+		}
+
+		.card {
+			padding: var(--space-6);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-lg);
+		}
+
+		.card__title {
+			font-size: var(--text-base);
+			font-weight: 650;
+		}
+
+		.card__body {
+			margin-top: var(--space-2);
+			font-size: var(--text-sm);
+			color: var(--color-text-muted);
+		}
+
+		@media (max-width: 48rem) {
+			.cards {
+				grid-template-columns: 1fr;
+			}
 		}
 	</style>
 </BaseLayout>

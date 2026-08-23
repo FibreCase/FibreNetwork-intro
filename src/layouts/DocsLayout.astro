@@ -12,14 +12,23 @@ interface Adjacent {
 	next?: DocNavItem;
 }
 
+// A level-2 (##) heading from the current doc, used to build the
+// "On this page" in-page table of contents. `slug` matches the `id` Astro
+// assigns to the rendered <h2>.
+interface Heading {
+	slug: string;
+	text: string;
+}
+
 interface Props {
 	locale: Locale;
 	nav: DocNavItem[];
 	activeSlug: string;
 	adjacent: Adjacent;
+	headings?: Heading[];
 }
 
-const { locale, nav, activeSlug, adjacent } = Astro.props as Props;
+const { locale, nav, activeSlug, adjacent, headings = [] } = Astro.props as Props;
 const str = tFor(locale);
 const docHref = (slug: string) => getRelativeLocaleUrl(locale, `/docs/${slug}`);
 ---
@@ -42,6 +51,21 @@ const docHref = (slug: string) => getRelativeLocaleUrl(locale, `/docs/${slug}`);
 				}
 			</ul>
 		</nav>
+
+		{
+			headings.length > 0 && (
+				<nav class="docs__toc" aria-label={str.docs.onThisPage}>
+					<p class="docs__toc-label">{str.docs.onThisPage}</p>
+					<ul>
+						{headings.map((h) => (
+							<li>
+								<a href={`#${h.slug}`}>{h.text}</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			)
+		}
 	</aside>
 
 	<div class="docs__main">
@@ -112,6 +136,44 @@ const docHref = (slug: string) => getRelativeLocaleUrl(locale, `/docs/${slug}`);
 		color: var(--color-accent);
 		background: var(--color-surface);
 		font-weight: 600;
+	}
+
+	.docs__toc {
+		margin-top: var(--space-8);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.docs__toc-label {
+		margin: 0 0 var(--space-3);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.docs__toc ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.docs__toc a {
+		display: block;
+		padding: 0.1em 0 0.1em var(--space-3);
+		border-left: 1px solid var(--color-border);
+		color: var(--color-text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.docs__toc a:hover {
+		text-decoration: none;
+		color: var(--color-accent);
+		border-left-color: var(--color-accent);
 	}
 
 	.docs__main {

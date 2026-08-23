@@ -31,11 +31,13 @@ const { entry, nav, adjacent } = Astro.props as {
 	nav: DocNavItem[];
 	adjacent: { prev?: DocNavItem; next?: DocNavItem };
 };
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// The sidebar's "On this page" lists only level-2 headings (##) of the current doc.
+const toc = headings.filter((h) => h.depth === 2);
 ---
 
 <BaseLayout locale={locale} title={entry.data.title} description={entry.data.description}>
-	<DocsLayout locale={locale} nav={nav} activeSlug={entry.id.replace(`${locale}/`, "")} adjacent={adjacent}>
+	<DocsLayout locale={locale} nav={nav} activeSlug={entry.id.replace(`${locale}/`, "")} adjacent={adjacent} headings={toc}>
 		<article class="prose">
 			<Content />
 		</article>

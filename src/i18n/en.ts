@@ -4,26 +4,52 @@
 
 const en = {
 	site: {
-		// Placeholder brand — rename in one place.
-		name: "Astra",
+		name: "FibreNetwork",
 	},
 	nav: {
 		home: "Home",
+		overview: "Network overview",
 		docs: "Docs",
 	},
 	a11y: {
 		skipToContent: "Skip to content",
 	},
+	lang: {
+		name: "English",
+	},
 	home: {
-		title: "A modern, minimal website",
+		title: "FibreNetwork",
 		subtitle:
-			"A clean, bilingual starting point built with Astro — a homepage and a docs section, in English and Chinese.",
-		ctaDocs: "Read the docs",
+			"My self-hosted network — three subnets, two overlay tunnels, and the services they host, all under one domain.",
+		overviewCta: "Network overview",
+		docsCta: "Read the docs",
+		networksHeading: "The network",
+		networks: [
+			{
+				title: "Three subnets",
+				body: "K / U / R — each on its own FibreRouter and IP range.",
+			},
+			{
+				title: "Two tunnels",
+				body: "Tailscale (subnet routing) and WireGuard (a private mesh) interconnect them.",
+			},
+			{
+				title: "Open services",
+				body: "FibreNAS, ncepu-pi and a Beijing hub — reachable over the public, campus and intranet.",
+			},
+		],
+	},
+	overview: {
+		title: "Network overview",
+		lead: "A self-hosted network: three subnets, two overlay tunnels, and the services on top.",
+		subnets: "Subnets",
+		overviewDocsCta: "Read the detailed structure",
 	},
 	docs: {
 		title: "Documentation",
 		prev: "Previous",
 		next: "Next",
+		onThisPage: "On this page",
 	},
 	notFound: {
 		title: "Page not found",

@@ -1,0 +1,212 @@
+---
+// Chinese Network Overview — a top-level page at /zh/network.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { tFor } from "../../i18n";
+
+const locale = "zh" as const;
+const str = tFor(locale);
+const docsStructureHref = getRelativeLocaleUrl(locale, "/docs/network-structure");
+
+const subnets = [
+	{ id: "K", router: "FibreRouter-K", range: "192.168.30.0/24", where: "家 · pzh", reach: "公网可达", note: "家庭宽带：公网 IPv6、无公网 v4；HTTPS 走 `55443`。" },
+	{ id: "U", router: "FibreRouter-U", range: "192.168.31.0/24", where: "寝室 · ncepu", reach: "仅校园网", note: "位于 ncepu 校园网内；暂未承载服务。" },
+	{ id: "R", router: "FibreRouter-R", range: "192.168.32.0/24", where: "实验室 · ncepu", reach: "仅校园网", note: "承载 ncepu-pi。" },
+];
+
+const devices = [
+	{ name: "beijing-aliyun", code: "a", role: "中心节点", detail: "阿里云 ECS，公网可达，承载 WireGuard 网络中心。" },
+	{ name: "FibreNAS", code: "h / n", role: "家用服务器", detail: "挂在 K 下；公网入口 `h`，内网入口 `n`。" },
+	{ name: "ncepu-pi", code: "s / t", role: "校园服务器", detail: "挂在 R 下的树莓派；校园网入口 `s`，内网入口 `t`。" },
+];
+
+const tunnels = [
+	{ name: "Tailscale", detail: "互联三台路由器并做子网路由，把 K / U / R 三张子网络打通。" },
+	{ name: "WireGuard", detail: "另一条独立隧道（192.168.190.0/24），中心在 beijing-aliyun，用于保障关键连接。" },
+];
+---
+
+<BaseLayout locale={locale} title={str.overview.title} description={str.overview.lead}>
+	<section class="overview container">
+		<header class="overview__head">
+			<h1>{str.overview.title}</h1>
+			<p class="overview__lead">{str.overview.lead}</p>
+		</header>
+
+		<section class="overview__section">
+			<h2 class="overview__h2">{str.overview.subnets}</h2>
+			<div class="overview__grid">
+				{
+					subnets.map((s) => (
+						<div class="box">
+							<div class="box__head">
+								<span class="box__id">{s.id}</span>
+								<span class="box__reach">{s.reach}</span>
+							</div>
+							<div class="box__row"><span class="box__k">{s.router}</span><code>{s.range}</code></div>
+							<div class="box__row"><span class="box__k">{s.where}</span></div>
+							<p class="box__note">{s.note}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="overview__section">
+			<h2 class="overview__h2">设备</h2>
+			<div class="overview__grid">
+				{
+					devices.map((d) => (
+						<div class="box">
+							<div class="box__head">
+								<span class="box__name">{d.name}</span>
+								<span class="box__reach">{d.code}</span>
+							</div>
+							<div class="box__row"><span class="box__k">{d.role}</span></div>
+							<p class="box__note">{d.detail}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="overview__section">
+			<h2 class="overview__h2">叠加隧道</h2>
+			<div class="overview__grid overview__grid--2">
+				{
+					tunnels.map((t) => (
+						<div class="box">
+							<div class="box__head"><span class="box__name">{t.name}</span></div>
+							<p class="box__note">{t.detail}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<p class="overview__cta">
+			<a class="btn btn--primary" href={docsStructureHref}>{str.overview.overviewDocsCta}</a>
+		</p>
+	</section>
+	<style>
+		.overview {
+			padding-top: var(--space-12);
+			padding-bottom: calc(var(--space-16) * 1.5);
+			max-width: 56rem;
+		}
+
+		.overview__head {
+			margin-bottom: var(--space-12);
+		}
+
+		.overview__lead {
+			margin-top: var(--space-3);
+			font-size: var(--text-lg);
+			color: var(--color-text-muted);
+		}
+
+		.overview__section {
+			margin-top: var(--space-12);
+		}
+
+		.overview__h2 {
+			font-size: var(--text-sm);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			color: var(--color-text-muted);
+			margin-bottom: var(--space-4);
+		}
+
+		.overview__grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: var(--space-4);
+		}
+
+		.overview__grid--2 {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.box {
+			padding: var(--space-4);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-lg);
+		}
+
+		.box__head {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: var(--space-2);
+			margin-bottom: var(--space-3);
+		}
+
+		.box__id {
+			font-size: var(--text-2xl);
+			font-weight: 700;
+			color: var(--color-accent);
+		}
+
+		.box__name {
+			font-size: var(--text-lg);
+			font-weight: 650;
+		}
+
+		.box__reach {
+			font-size: var(--text-xs);
+			font-weight: 600;
+			color: var(--color-text-muted);
+			background: var(--color-surface);
+			padding: 0.1em 0.5em;
+			border-radius: var(--radius-full);
+			white-space: nowrap;
+		}
+
+		.box__row {
+			display: flex;
+			justify-content: space-between;
+			gap: var(--space-3);
+			font-size: var(--text-sm);
+			margin-top: var(--space-1);
+		}
+
+		.box__k {
+			color: var(--color-text-muted);
+		}
+
+		.box__note {
+			margin: var(--space-3) 0 0;
+			font-size: var(--text-sm);
+			color: var(--color-text-muted);
+		}
+
+		.overview__cta {
+			margin-top: var(--space-12);
+		}
+
+		.btn {
+			display: inline-block;
+			padding: var(--space-3) var(--space-6);
+			font-weight: 600;
+			border-radius: var(--radius-md);
+		}
+
+		.btn--primary {
+			background: var(--color-accent);
+			color: var(--color-accent-contrast);
+		}
+
+		.btn--primary:hover {
+			text-decoration: none;
+			opacity: 0.9;
+		}
+
+		@media (max-width: 48rem) {
+			.overview__grid,
+			.overview__grid--2 {
+				grid-template-columns: 1fr;
+			}
+		}
+	</style>
+</BaseLayout>

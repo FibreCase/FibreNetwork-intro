@@ -6,7 +6,7 @@ export default defineConfig({
 	// Canonical base URL. Used to build absolute URLs (canonical, Open Graph)
 	// and by the astro:i18n absolute helpers. Set this to the real deploy
 	// domain; it does NOT affect local dev/preview paths.
-	site: 'https://astra.example.com',
+	site: 'https://fibrecase.pp.ua',
 	i18n: {
 		// Reference language. Served at the site root (no /en/ prefix).
 		defaultLocale: "en",

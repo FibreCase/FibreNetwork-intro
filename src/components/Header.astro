@@ -5,6 +5,7 @@
 
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { tFor, type Locale } from "../i18n";
+import { getDocsNav } from "../lib/docs";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 
 interface Props {
@@ -15,8 +16,13 @@ const { locale } = Astro.props as Props;
 const str = tFor(locale);
 
 const isDocs = Astro.url.pathname.startsWith("/docs");
+const isOverview = Astro.url.pathname.startsWith("/network");
 const homeHref = getRelativeLocaleUrl(locale, "/");
-const docsHref = getRelativeLocaleUrl(locale, "/docs");
+const overviewHref = getRelativeLocaleUrl(locale, "/network");
+// "Docs" is a section, not a single page — so the header link goes to the first
+// doc in this locale's nav order (<locale>/index.json), not a bare /docs route.
+const [firstDoc] = await getDocsNav(locale);
+const docsHref = getRelativeLocaleUrl(locale, `/docs/${firstDoc?.slug ?? ""}`);
 ---
 
 <header class="header">
@@ -27,6 +33,9 @@ const docsHref = getRelativeLocaleUrl(locale, "/docs");
 		</a>
 
 		<nav class="nav" aria-label="Primary">
+			<a class="nav__link" href={overviewHref} aria-current={isOverview ? "page" : undefined}>
+				{str.nav.overview}
+			</a>
 			<a class="nav__link" href={docsHref} aria-current={isDocs ? "page" : undefined}>
 				{str.nav.docs}
 			</a>
