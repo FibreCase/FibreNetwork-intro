@@ -29,12 +29,26 @@ export function tFor(locale: Locale): Strings {
 	return dictionaries[locale];
 }
 
-// Convert `Astro.url.pathname` (which, for a non-default locale, already
-// carries that locale's prefix, e.g. /zh/docs/foo) into the locale-free "site
-// path" that the astro:i18n helpers expect as their path argument (e.g.
-// /docs/foo). For the default locale the pathname is already prefix-free.
-export function toSitePath(pathname: string, locale: Locale): string {
-	if (locale === defaultLocale) return pathname;
-	const stripped = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), "");
-	return stripped || "/";
+// Convert `Astro.url.pathname` into the locale-free "site path" that the
+// astro:i18n helpers expect as their path argument.
+//
+// The raw pathname may carry two prefixes, both of which the helpers re-apply
+// themselves, so both must be stripped here:
+//   1. the site `base` (e.g. /FibreNetwork-intro on a project Pages site) —
+//      `Astro.url.pathname` includes it whenever `base` is not "/".
+//   2. the locale prefix for non-default locales (e.g. /zh/docs/foo -> /docs/foo).
+// Pass the base as `import.meta.env.BASE_URL` (Astro 7 does not expose it on
+// `Astro.base`).
+export function toSitePath(pathname: string, locale: Locale, base = ""): string {
+	// 1. Drop the site base (only when a real sub-path base is set, not "/").
+	let path = pathname;
+	if (base && base !== "/" && path.startsWith(base)) {
+		path = path.slice(base.length) || "/";
+	}
+	// 2. Drop the locale prefix (non-default locales only).
+	if (locale !== defaultLocale) {
+		const stripped = path.replace(new RegExp(`^/${locale}(?=/|$)`), "");
+		path = stripped || "/";
+	}
+	return path || "/";
 }

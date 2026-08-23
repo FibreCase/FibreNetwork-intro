@@ -22,17 +22,22 @@ const str = tFor(locale);
 const siteName = str.site.name;
 const fullTitle = title ? `${title} · ${siteName}` : siteName;
 
+// Sub-path base ("" for a user site / custom domain, "/FibreNetwork-intro" on
+// a project Pages site). Astro 7 exposes it via import.meta.env.BASE_URL, not
+// Astro.base.
+const base = (import.meta.env.BASE_URL ?? "/") === "/" ? "" : (import.meta.env.BASE_URL as string);
+
 const pathname = Astro.url.pathname;
-const canonical = getAbsoluteLocaleUrl(locale, toSitePath(pathname, locale));
-const ogImage = Astro.site ? new URL("/og-image.png", Astro.site).href : "";
+const canonical = getAbsoluteLocaleUrl(locale, toSitePath(pathname, locale, base));
+const ogImage = Astro.site ? new URL(`${base}/og-image.png`, Astro.site).href : "";
 ---
 
 <!doctype html>
 <html lang={locale}>
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+		<link rel="icon" href={`${base}/favicon.ico`} />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 
