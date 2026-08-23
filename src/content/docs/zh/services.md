@@ -11,7 +11,7 @@ description: "各设备上的服务，经各自的 Traefik 反向代理对外暴
 
 **认证**以表格中的标注为准：`FibreUID（OIDC）` 表示挂了 OIDC 中间件，`SSO（FibreUID）` 表示服务自身对接了 FibreUID，`Basic-Auth` 是简单的 HTTP 认证，`—` 表示无。所有 OIDC issuer 都指向 **FibreUID**（`uid.h…`）。
 
-### `h` · FibreNAS（pzh）— 端口 `:55443`
+### `h` · FibreNAS（pzh）— 端口 `55443`
 
 | 标识（label） | 服务 | 用途 | 认证 |
 | --- | --- | --- | --- |

@@ -46,7 +46,6 @@ const zh: Strings = {
 		title: "文档",
 		prev: "上一篇",
 		next: "下一篇",
-		onThisPage: "本页目录",
 	},
 	notFound: {
 		title: "页面未找到",

@@ -49,7 +49,6 @@ const en = {
 		title: "Documentation",
 		prev: "Previous",
 		next: "Next",
-		onThisPage: "On this page",
 	},
 	notFound: {
 		title: "Page not found",

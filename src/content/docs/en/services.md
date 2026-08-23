@@ -11,7 +11,7 @@ Every device runs its own **Traefik v3** reverse proxy, with certificates issued
 
 **Auth**, as the table shows: `FibreUID (OIDC)` means an OIDC middleware is attached, `SSO (FibreUID)` means the app itself integrates with FibreUID, `Basic-Auth` is simple HTTP auth, and `—` means none. All the OIDC issuers point at **FibreUID** (`uid.h…`).
 
-### `h` · FibreNAS (pzh) — port `:55443`
+### `h` · FibreNAS (pzh) — port `55443`
 
 | Label | Service | Purpose | Auth |
 | --- | --- | --- | --- |

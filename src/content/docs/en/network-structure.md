@@ -25,7 +25,7 @@ The single letter in a hostname is **not the subnet number**. It says *which dev
 
 | Marker | Router | Subnet | Reachable |
 | --- | --- | --- | --- |
-| `k` | FibreRouter-K | K | Publicly reachable. `.k` is v6; `.k4` is the public v4 behind NAT, used for STUN. |
+| `k` | FibreRouter-K | K | Publicly reachable. `.k` is v6; `.k4` is the router's public v4, found via STUN and used only for limited services. |
 | `u` | FibreRouter-U | U | ncepu campus only |
 | `r` | FibreRouter-R | R | ncepu campus only |
 
@@ -64,7 +64,7 @@ Each router has one WAN entry — `k`, `u`, or `r`. Each server has two: **Fibre
 
 ## Connectivity
 
-- **K, home broadband**, has public IPv6 but no public IPv4 for the LAN — it is behind NAT, so services go over IPv6 on `55443`, and `80` / `443` are unavailable. The router's WAN does carry a public IPv4 outside the NAT, exposed as `h4` and `k4` for STUN. K is the **only entry reachable from the outside**.
+- **K, home broadband**, has public IPv6 but no public IPv4 for the LAN — it sits behind NAT, so services run over IPv6 on `55443`, and `80` / `443` are unavailable. The only IPv4 it presents to the outside is a public address the router discovers via STUN, and it is used only for a limited set of services (`h4` / `k4`). K is the **only entry reachable from the outside**.
 - **U and R, the ncepu campus**, sit inside the campus network. They are dual-stack and can reach each other, but nothing outside can reach them directly.
 - **Tailscale** connects the three routers and turns on **subnet routing**, stitching the K / U / R subnets together so a whole subnet is reachable.
 - **WireGuard** is a separate overlay, `192.168.190.0/24`, centred on beijing-aliyun at `192.168.190.1`. The three routers join as `.30`, `.31`, and `.32`, and the two servers as `.10` and `.11`, for the critical links.
@@ -73,15 +73,15 @@ Tailscale and WireGuard are **two independent tunnels**, each with its own job.
 
 ## DNS
 
-Beyond each device marker's main record, there are single-stack versions: **`.x4`** resolves to IPv4 only and **`.x6`** to IPv6 only. The main `x` record is dual-stack, carrying both an A and an AAAA, and which address it resolves to depends on where you are.
+Beyond each device marker's main record, there are single-stack versions: **`.x4`** resolves to IPv4 only and **`.x6`** to IPv6 only. The main `x` record is dual-stack, carrying both an A and an AAAA. All of them are served by **Cloudflare**, so a given name resolves to the same address from anywhere — it does not change with where you are.
 
 **Maintenance** is split two ways. **ddns-go**, under **Cloudflare** dual-stack domains, updates `.s`, `.r`, `.u`, `.a`, `.h`, and `.k` dynamically, along with their `4` and `6` variants. `.n` and `.t` are static internal addresses and need no DDNS at all.
 
-**How the records resolve depends on location.**
+**What each record points at.** The address behind a marker is whatever **ddns-go** has written into Cloudflare (or a static value, for `n` / `t`), and every client sees the same thing. Per device, it works out like this:
 
-From home, on K / pzh: `.h`, `.k`, `.h6`, and `.k6` are each a single IPv6 address. `.h4` and `.k4` are the same address — the router's public IPv4 outside the NAT, used for STUN.
+On K / pzh (home): `.h`, `.k`, `.h6`, and `.k6` each resolve to a single IPv6 address. `.h4` and `.k4` are the same address — the router's public IPv4 discovered via STUN, used for limited services.
 
-From campus, on U / R / ncepu, where the router sits behind the campus NAT: `.r4` and the IPv4 part of `.r` are internal addresses within `10.0.0.0/8`. `.r6` and the IPv6 part of `.r` are public IPv6 addresses, `2001:` and up, but still **unreachable from outside**.
+On U / R / ncepu (campus), the router sits behind the campus NAT, so the values ddns-go writes differ: `.r4` and the IPv4 part of `.r` are internal addresses within `10.0.0.0/8`, and `.r6` and the IPv6 part of `.r` are public IPv6 addresses (`2001:` and up) that are nonetheless **unreachable from outside**.
 
 **Direct domains.** A few services have a marker-free direct domain that CNAMEs to the marked one. `git` is `git.fibrecase.pp.ua` pointing at `git.h.fibrecase.pp.ua`, and `panel` is `panel.fibrecase.pp.ua` pointing at `panel.h.fibrecase.pp.ua`. The marked domain is the canonical record; the direct domain is just a convenient alias.
 
