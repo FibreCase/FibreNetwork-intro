@@ -1,0 +1,57 @@
+---
+// 404 — there's no reliable locale on a not-found page, so this uses the
+// default (en) strings. Keep in sync with both locales if you localize it.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { tFor } from "../i18n";
+
+const locale = "en" as const;
+const str = tFor(locale);
+const homeHref = getRelativeLocaleUrl(locale, "/");
+---
+
+<BaseLayout locale={locale} title={str.notFound.title}>
+	<div class="container not-found">
+		<p class="not-found__code">404</p>
+		<h1 class="not-found__title">{str.notFound.title}</h1>
+		<p class="not-found__body">{str.notFound.body}</p>
+		<a class="btn" href={homeHref}>{str.notFound.cta}</a>
+	</div>
+	<style>
+		.not-found {
+			padding-top: calc(var(--space-16) * 2);
+			padding-bottom: var(--space-16);
+		}
+
+		.not-found__code {
+			font-size: var(--text-4xl);
+			font-weight: 700;
+			color: var(--color-accent);
+			letter-spacing: -0.02em;
+		}
+
+		.not-found__title {
+			margin-top: var(--space-4);
+		}
+
+		.not-found__body {
+			margin-top: var(--space-2);
+			color: var(--color-text-muted);
+		}
+
+		.btn {
+			display: inline-block;
+			margin-top: var(--space-6);
+			padding: var(--space-3) var(--space-6);
+			background: var(--color-accent);
+			color: var(--color-accent-contrast);
+			font-weight: 600;
+			border-radius: var(--radius-md);
+		}
+
+		.btn:hover {
+			text-decoration: none;
+			opacity: 0.9;
+		}
+	</style>
+</BaseLayout>

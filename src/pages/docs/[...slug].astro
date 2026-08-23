@@ -1,0 +1,43 @@
+---
+// English docs — /docs/<slug>. Scoped to the en locale: it pre-renders one
+// page per src/content/docs/en/*.md and reads that locale's sidebar order.
+//
+// NOTE: the locale literal is declared inside getStaticPaths (a module-scope
+// export in Astro, which cannot see frontmatter consts) and separately as a
+// frontmatter const for the template.
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { getDocsNav, getDocsAdjacent, type DocNavItem } from "../../lib/docs";
+
+export async function getStaticPaths() {
+	const locale = "en";
+	const entries = await getCollection("docs", ({ id }) => id.startsWith(`${locale}/`));
+	const nav = await getDocsNav(locale);
+	return Promise.all(
+		entries.map(async (entry) => {
+			const slug = entry.id.replace(`${locale}/`, "");
+			return {
+				params: { slug },
+				props: { entry, nav, adjacent: await getDocsAdjacent(locale, slug) },
+			};
+		})
+	);
+}
+
+const locale = "en" as const;
+const { entry, nav, adjacent } = Astro.props as {
+	entry: CollectionEntry<"docs">;
+	nav: DocNavItem[];
+	adjacent: { prev?: DocNavItem; next?: DocNavItem };
+};
+const { Content } = await render(entry);
+---
+
+<BaseLayout locale={locale} title={entry.data.title} description={entry.data.description}>
+	<DocsLayout locale={locale} nav={nav} activeSlug={entry.id.replace(`${locale}/`, "")} adjacent={adjacent}>
+		<article class="prose">
+			<Content />
+		</article>
+	</DocsLayout>
+</BaseLayout>

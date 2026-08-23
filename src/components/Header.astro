@@ -1,0 +1,95 @@
+---
+// Site header: brand (links home) + Docs link + language switcher.
+// All links are relative to the current locale, so they resolve correctly
+// for both en (root) and zh (/zh/) without hardcoding a prefix.
+
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { tFor, type Locale } from "../i18n";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const str = tFor(locale);
+
+const isDocs = Astro.url.pathname.startsWith("/docs");
+const homeHref = getRelativeLocaleUrl(locale, "/");
+const docsHref = getRelativeLocaleUrl(locale, "/docs");
+---
+
+<header class="header">
+	<div class="header__inner container">
+		<a class="brand" href={homeHref} aria-label={`${str.site.name} — ${str.nav.home}`}>
+			<span class="brand__mark" aria-hidden="true">◆</span>
+			{str.site.name}
+		</a>
+
+		<nav class="nav" aria-label="Primary">
+			<a class="nav__link" href={docsHref} aria-current={isDocs ? "page" : undefined}>
+				{str.nav.docs}
+			</a>
+			<LanguageSwitcher locale={locale} />
+		</nav>
+	</div>
+</header>
+<style>
+	.header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		height: var(--header-height);
+		display: flex;
+		align-items: center;
+		background: var(--color-bg);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.header__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-lg);
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		color: var(--color-text);
+	}
+
+	.brand:hover {
+		text-decoration: none;
+	}
+
+	.brand__mark {
+		color: var(--color-accent);
+	}
+
+	.nav {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.nav__link {
+		font-size: var(--text-sm);
+		font-weight: 500;
+		color: var(--color-text-muted);
+		padding: var(--space-1) var(--space-1);
+	}
+
+	.nav__link:hover {
+		text-decoration: none;
+		color: var(--color-text);
+	}
+
+	.nav__link[aria-current="page"] {
+		color: var(--color-text);
+	}
+</style>

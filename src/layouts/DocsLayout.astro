@@ -1,0 +1,169 @@
+---
+// Inner layout for a docs page: sticky sidebar (driven by the locale's
+// index.json order) + content + prev/next pager. Wrapped in BaseLayout by the
+// page so the site header/footer still apply.
+
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { tFor, type Locale } from "../i18n";
+import type { DocNavItem } from "../lib/docs";
+
+interface Adjacent {
+	prev?: DocNavItem;
+	next?: DocNavItem;
+}
+
+interface Props {
+	locale: Locale;
+	nav: DocNavItem[];
+	activeSlug: string;
+	adjacent: Adjacent;
+}
+
+const { locale, nav, activeSlug, adjacent } = Astro.props as Props;
+const str = tFor(locale);
+const docHref = (slug: string) => getRelativeLocaleUrl(locale, `/docs/${slug}`);
+---
+
+<div class="docs container">
+	<aside class="docs__sidebar">
+		<nav class="docs__nav" aria-label={str.docs.title}>
+			<ul>
+				{
+					nav.map((item) => (
+						<li>
+							<a
+								href={docHref(item.slug)}
+								aria-current={item.slug === activeSlug ? "page" : undefined}
+							>
+								{item.title}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</aside>
+
+	<div class="docs__main">
+		<slot />
+
+		<nav class="docs__pager" aria-label="Pagination">
+			{
+				adjacent.prev ? (
+					<a class="pager" href={docHref(adjacent.prev.slug)}>
+						<span>{str.docs.prev}</span>
+						<strong>{adjacent.prev.title}</strong>
+					</a>
+				) : (
+					<span />
+				)
+			}
+			{
+				adjacent.next ? (
+					<a class="pager pager--next" href={docHref(adjacent.next.slug)}>
+						<span>{str.docs.next}</span>
+						<strong>{adjacent.next.title}</strong>
+					</a>
+				) : (
+					<span />
+				)
+			}
+		</nav>
+	</div>
+</div>
+<style>
+	.docs {
+		display: grid;
+		grid-template-columns: var(--sidebar-width) 1fr;
+		gap: var(--space-12);
+		align-items: start;
+		padding-top: var(--space-8);
+	}
+
+	.docs__sidebar {
+		position: sticky;
+		top: calc(var(--header-height) + var(--space-6));
+	}
+
+	.docs__nav ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.docs__nav a {
+		display: block;
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--radius-sm);
+		color: var(--color-text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.docs__nav a:hover {
+		text-decoration: none;
+		background: var(--color-surface);
+		color: var(--color-text);
+	}
+
+	.docs__nav a[aria-current="page"] {
+		color: var(--color-accent);
+		background: var(--color-surface);
+		font-weight: 600;
+	}
+
+	.docs__main {
+		min-width: 0;
+	}
+
+	.docs__pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-4);
+		margin-top: var(--space-12);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.pager {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		color: var(--color-text);
+	}
+
+	.pager:hover {
+		text-decoration: none;
+		border-color: var(--color-text-muted);
+	}
+
+	.pager span {
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	.pager strong {
+		font-weight: 600;
+		font-size: var(--text-sm);
+	}
+
+	.pager--next {
+		text-align: right;
+	}
+
+	@media (max-width: 48rem) {
+		.docs {
+			grid-template-columns: 1fr;
+			gap: var(--space-6);
+		}
+
+		.docs__sidebar {
+			position: static;
+		}
+	}
+</style>

@@ -1,0 +1,54 @@
+---
+// Language switcher: links to the same page in the other locale.
+//
+// Under Astro's explicit-folder i18n the current `Astro.url.pathname` carries
+// the non-default locale's prefix (e.g. /zh/docs/foo) but not the default's
+// (/docs/foo). We strip the prefix to get the "site" path, then let
+// getRelativeLocaleUrl re-apply the correct prefix for the target locale.
+
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { tFor, toSitePath, type Locale } from "../i18n";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const other: Locale = locale === "en" ? "zh" : "en";
+// Locale-free site path for the current page; getRelativeLocaleUrl re-applies
+// the target locale's prefix.
+const sitePath = toSitePath(Astro.url.pathname, locale);
+const href = getRelativeLocaleUrl(other, sitePath);
+const label = tFor(locale);
+---
+
+<a class="lang" href={href} aria-label={other === "zh" ? "简体中文" : "English"}>
+	<span class="lang__current" aria-hidden="true">
+		{other === "zh" ? "简" : "EN"}
+	</span>
+	{label.nav.home}
+</a>
+<style>
+	.lang {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		padding: var(--space-1) var(--space-3);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		color: var(--color-text-muted);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-full);
+		transition: color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.lang:hover {
+		text-decoration: none;
+		color: var(--color-text);
+		border-color: var(--color-text-muted);
+	}
+
+	.lang__current {
+		font-weight: 700;
+	}
+</style>

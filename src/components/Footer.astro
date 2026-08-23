@@ -1,0 +1,61 @@
+---
+// Site footer: brand + minimal "built with" line.
+
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { tFor, type Locale } from "../i18n";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const str = tFor(locale);
+const homeHref = getRelativeLocaleUrl(locale, "/");
+const docsHref = getRelativeLocaleUrl(locale, "/docs");
+---
+
+<footer class="footer">
+	<div class="footer__inner container">
+		<a class="footer__brand" href={homeHref}>{str.site.name}</a>
+		<nav class="footer__nav" aria-label="Footer">
+			<a href={docsHref}>{str.nav.docs}</a>
+			<span class="footer__built">{str.footer.built}</span>
+		</nav>
+	</div>
+</footer>
+<style>
+	.footer {
+		margin-top: var(--space-16);
+		padding-block: var(--space-8);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.footer__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		flex-wrap: wrap;
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+	}
+
+	.footer__brand {
+		font-weight: 700;
+		color: var(--color-text);
+	}
+
+	.footer__brand:hover {
+		text-decoration: none;
+	}
+
+	.footer__nav {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.footer__built {
+		color: var(--color-text-muted);
+	}
+</style>

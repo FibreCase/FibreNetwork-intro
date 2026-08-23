@@ -1,0 +1,78 @@
+---
+// The single site shell. Every page imports this.
+//
+// `locale` is passed explicitly by each page — under Astro's explicit
+// locale-folder routing (no [locale] param) `Astro.lang` is not reliable, so
+// the locale is threaded through from the page, never read from Astro.lang.
+
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { tFor, toSitePath, type Locale } from "../i18n";
+import "../styles/global.css";
+
+interface Props {
+	locale: Locale;
+	title?: string;
+	description?: string;
+}
+
+const { locale, title, description } = Astro.props as Props;
+const str = tFor(locale);
+const siteName = str.site.name;
+const fullTitle = title ? `${title} · ${siteName}` : siteName;
+
+const pathname = Astro.url.pathname;
+const canonical = getAbsoluteLocaleUrl(locale, toSitePath(pathname, locale));
+const ogImage = Astro.site ? new URL("/og-image.png", Astro.site).href : "";
+---
+
+<!doctype html>
+<html lang={locale}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+
+		<title>{fullTitle}</title>
+		{description && <meta name="description" content={description} />}
+		<link rel="canonical" href={canonical} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={siteName} />
+		<meta property="og:title" content={fullTitle} />
+		{description && <meta property="og:description" content={description} />}
+		<meta property="og:url" content={canonical} />
+		{ogImage && <meta property="og:image" content={ogImage} />}
+
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content={fullTitle} />
+		{description && <meta name="twitter:description" content={description} />}
+	</head>
+	<body>
+		<a class="skip-link" href="#content">{str.a11y.skipToContent}</a>
+		<Header locale={locale} />
+		<main id="content">
+			<slot />
+		</main>
+		<Footer locale={locale} />
+		<style>
+			/* Visually hidden but keyboard-reachable skip link. */
+			.skip-link {
+				position: absolute;
+				left: -9999px;
+				top: 0;
+				z-index: 100;
+				padding: 0.5rem 1rem;
+				background: var(--color-accent);
+				color: var(--color-accent-contrast);
+				border-radius: 0 0 var(--radius-md) 0;
+			}
+			.skip-link:focus {
+				left: 0;
+			}
+		</style>
+	</body>
+</html>
