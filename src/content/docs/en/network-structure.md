@@ -5,7 +5,7 @@ description: "The subnets, domain markers, DNS, connectivity and topology of Fib
 
 # Network structure
 
-FibreNetwork is a self-hosted network built from **three subnets**, tied together by **two overlay tunnels**, and described in DNS by a set of **single-letter markers**. This page covers the structure in depth; the [naming](/docs/naming) and [open services](/docs/services) pages build on it.
+FibreNetwork is a self-hosted network built from **three subnets**, tied together by **two overlay tunnels**, and described in DNS by a set of **single-letter markers**. This page covers the structure in depth; the [naming](../naming) and [open services](../services) pages build on it.
 
 ## Subnets
 

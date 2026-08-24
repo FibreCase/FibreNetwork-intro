@@ -14,7 +14,7 @@ Every hostname sits under the base domain **`fibrecase.pp.ua`** and follows:
 Reading it from the left:
 
 - **`<label>`** names the **service or instance** — `uid`, `jellyfin`, and so on.
-- **`<k|u|r|h|s|n|t|a>`** is the **device / access marker** — which device, and how to reach it. The `k` / `u` / `r` markers are the routers, `h` / `s` the server's external entry, `n` / `t` its internal one, and `a` the central server. The full meaning of each is on the [Network structure](/docs/network-structure) page.
+- **`<k|u|r|h|s|n|t|a>`** is the **device / access marker** — which device, and how to reach it. The `k` / `u` / `r` markers are the routers, `h` / `s` the server's external entry, `n` / `t` its internal one, and `a` the central server. The full meaning of each is on the [Network structure](../network-structure) page.
 - **`[4|6]`** is an optional single-stack suffix, forcing IPv4-only or IPv6-only. Drop it for the default dual-stack record — `*.r6.fibrecase.pp.ua` is router R over IPv6 only.
 - **`fibrecase.pp.ua`** is the base domain.
 
